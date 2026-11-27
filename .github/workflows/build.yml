@@ -1,0 +1,24 @@
+name: Build Android AAB
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          unzip -o diecast-vault.zip -d project
+          cd project
+          if [ ! -f gradlew ] && [ -d diecast-vault ]; then cd diecast-vault; fi
+          chmod +x gradlew
+          ./gradlew bundleRelease
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-aab
+          path: "**/build/outputs/bundle/release/*.aab"
+          
