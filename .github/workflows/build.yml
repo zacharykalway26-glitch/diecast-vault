@@ -9,21 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Unzip and build
+      - name: Inspect MainActivity
         run: |
           unzip -o diecast-vault.zip -d project
-          BUILD_DIR=$(find project -name "build.gradle*" -printf '%h\n' | sort | head -n 1)
-          echo "Found Gradle project at: $BUILD_DIR"
-          cd "$BUILD_DIR"
-          gradle bundleRelease
-      - name: Upload AAB
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-release-aab
-          path: "**/build/outputs/bundle/release/*.aab"
+          MAIN=$(find project -name "MainActivity.kt" | head -n 1)
+          echo "=== Lines 485-530 of $MAIN ==="
+          nl -ba "$MAIN" | sed -n '485,530p'
+          echo "=== Composable definition ==="
+          grep -rn -A 15 "allCatalogCars" project/
           
